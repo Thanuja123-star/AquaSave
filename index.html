@@ -1,0 +1,936 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AquaSave | Water Conservation Dashboard</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f5f6ef;
+  color: #354b3c;
+  line-height: 1.7;
+}
+
+header {
+  background: linear-gradient(135deg, #e4eddb, #edf4ec);
+  padding: 27px 18px;
+  text-align: center;
+}
+
+header h1 {
+  font-size: 36px;
+  color: #587b54;
+}
+
+header p {
+  color: #788d72;
+}
+
+nav {
+  background: #fffefa;
+  padding: 13px;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 22px;
+  border-bottom: 1px solid #e7e9dc;
+}
+
+nav a {
+  color: #64845d;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+nav a:hover {
+  color: #354b3c;
+}
+
+main {
+  max-width: 950px;
+  margin: 25px auto;
+  padding: 16px;
+}
+
+.intro {
+  text-align: center;
+  padding: 25px 10px;
+  margin-bottom: 20px;
+}
+
+.tag {
+  color: #829777;
+  font-size: 12px;
+  letter-spacing: 2px;
+  font-weight: bold;
+}
+
+.intro h2 {
+  color: #64845d;
+  font-size: 30px;
+  margin: 8px 0;
+}
+
+.intro p {
+  color: #899681;
+}
+
+.card {
+  background: #fffefa;
+  padding: 26px;
+  margin-bottom: 24px;
+  border-radius: 18px;
+  border: 1px solid #e7e9dc;
+  box-shadow: 0 7px 24px rgba(75,95,65,0.06);
+  scroll-margin-top: 15px;
+}
+
+.card h2 {
+  color: #587b54;
+  margin-bottom: 17px;
+  font-size: 21px;
+}
+
+label {
+  display: block;
+  margin: 15px 0 6px;
+  font-weight: 600;
+  color: #64775e;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #dce4d4;
+  border-radius: 10px;
+  background: #fafbf6;
+  font-size: 16px;
+  color: #354b3c;
+}
+
+input:focus {
+  outline: none;
+  border-color: #8da982;
+  box-shadow: 0 0 5px rgba(141,169,130,0.2);
+}
+
+button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 12px;
+  background: #718f68;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover {
+  background: #587b54;
+}
+
+#resetBtn {
+  background: #edf1e7;
+  color: #647b5c;
+  border: 1px solid #dce5d2;
+}
+
+.clear-btn {
+  background: #f3e9e3;
+  color: #956b55;
+}
+
+.note {
+  color: #899681;
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.result-box {
+  background: #f2f5eb;
+  border: 1px solid #e5eadb;
+  padding: 17px;
+  border-radius: 13px;
+}
+
+.result-box span {
+  display: block;
+  color: #829078;
+  font-size: 13px;
+}
+
+.result-box strong {
+  display: block;
+  color: #587b54;
+  font-size: 23px;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.tank-area {
+  text-align: center;
+}
+
+.tank {
+  height: 210px;
+  width: 125px;
+  margin: 20px auto 10px;
+  border: 5px solid #829d84;
+  border-top: 9px solid #829d84;
+  border-radius: 12px 12px 22px 22px;
+  position: relative;
+  overflow: hidden;
+  background: #edf3ed;
+}
+
+.water {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 0%;
+  background: linear-gradient(180deg, #a6d5cf, #68a9a6);
+  transition: height 1.2s ease;
+}
+
+.water::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: -10%;
+  width: 120%;
+  height: 13px;
+  border-radius: 50%;
+  background: #c0e4dc;
+}
+
+.tank-label {
+  color: #71856b;
+  font-size: 14px;
+}
+
+.tank-percent {
+  font-size: 26px;
+  font-weight: bold;
+  color: #587b54;
+}
+
+.chart-row {
+  margin: 19px 0;
+}
+
+.chart-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+  margin-bottom: 7px;
+}
+
+.chart-track {
+  height: 13px;
+  background: #edf1e8;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.chart-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 20px;
+  transition: width 1s ease;
+}
+
+.potential-fill {
+  background: #8ca77e;
+}
+
+.stored-fill {
+  background: #75b6ac;
+}
+
+.overflow-fill {
+  background: #d9b57d;
+}
+
+.insight {
+  background: linear-gradient(135deg, #edf4e8, #f5f6ed);
+  border: 1px solid #dce8d4;
+  border-radius: 14px;
+  padding: 20px;
+  color: #64775e;
+}
+
+.insight h3 {
+  color: #587b54;
+  margin-bottom: 7px;
+}
+
+.impact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.impact-box {
+  background: #edf4e8;
+  padding: 20px;
+  border-radius: 14px;
+  text-align: center;
+}
+
+.impact-box strong {
+  display: block;
+  font-size: 25px;
+  color: #587b54;
+}
+
+.impact-box span {
+  color: #829078;
+  font-size: 13px;
+}
+
+.history-item {
+  padding: 16px;
+  background: #f6f7f0;
+  border: 1px solid #e5eadb;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+
+.history-item h3 {
+  color: #587b54;
+  font-size: 15px;
+}
+
+.history-item p {
+  color: #788d72;
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+.empty-history {
+  text-align: center;
+  padding: 25px;
+  color: #899681;
+  background: #f6f7f0;
+  border-radius: 12px;
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.about-box {
+  background: #f2f5eb;
+  padding: 18px;
+  border-radius: 13px;
+}
+
+.about-box h3 {
+  color: #587b54;
+  margin-bottom: 6px;
+  font-size: 16px;
+}
+
+.about-box p {
+  color: #788d72;
+  font-size: 14px;
+}
+
+footer {
+  text-align: center;
+  padding: 30px 15px;
+  background: #e7eddf;
+  color: #71856b;
+  font-size: 14px;
+}
+
+footer a {
+  color: #587b54;
+  text-decoration: none;
+}
+
+@media(max-width:600px) {
+  main {
+    margin: 12px auto;
+  }
+
+  .card {
+    padding: 20px;
+  }
+
+  header h1 {
+    font-size: 31px;
+  }
+
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+
+  .results-grid,
+  .impact-grid,
+  .about-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .result-box strong {
+    font-size: 19px;
+  }
+
+  nav {
+    gap: 13px;
+  }
+
+  nav a {
+    font-size: 12px;
+  }
+}
+
+@media(max-width:360px) {
+  .results-grid,
+  .impact-grid,
+  .about-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>💧 AquaSave</h1>
+  <p>Smart Rainwater Harvesting & Water Management</p>
+</header>
+
+<nav>
+  <a href="#home">Home</a>
+  <a href="#calculator">Calculator</a>
+  <a href="#impact">Impact</a>
+  <a href="#history">History</a>
+  <a href="#about">About</a>
+</nav>
+
+<main>
+
+<section class="intro" id="home">
+  <p class="tag">SUSTAINABLE LIVING • SMART WATER MANAGEMENT</p>
+  <h2>Every Drop Has a Purpose.</h2>
+  <p>Discover your rooftop's rainwater harvesting potential and make every drop count.</p>
+</section>
+
+<section class="card" id="calculator">
+  <h2>🌿 Building Details</h2>
+
+  <form id="calculatorForm">
+
+    <label for="roofArea">Roof Area (m²)</label>
+    <input type="number" id="roofArea"
+      placeholder="Example: 100" min="0.01"
+      step="any" required>
+
+    <label for="rainfall">Rainfall Depth (mm)</label>
+    <input type="number" id="rainfall"
+      placeholder="Example: 50" min="0"
+      step="any" required>
+
+    <label for="runoff">Runoff Coefficient (0–1)</label>
+    <input type="number" id="runoff"
+      placeholder="Example: 0.80" min="0"
+      max="1" step="0.01" required>
+
+    <label for="tankCapacity">Tank Capacity (Litres)</label>
+    <input type="number" id="tankCapacity"
+      placeholder="Example: 3000" min="0.01"
+      step="any" required>
+
+    <button type="submit">Calculate Water Potential 💧</button>
+    <button type="reset" id="resetBtn">Reset</button>
+
+  </form>
+
+  <p class="note">Estimates collection from one rainfall event. Assumes the tank is initially empty.</p>
+</section>
+
+<section class="card">
+  <h2>📊 Calculation Results</h2>
+
+  <div class="results-grid">
+    <div class="result-box">
+      <span>Potential Collection</span>
+      <strong id="potential">--</strong>
+      <span>Litres</span>
+    </div>
+
+    <div class="result-box">
+      <span>Stored Water</span>
+      <strong id="stored">--</strong>
+      <span>Litres</span>
+    </div>
+
+    <div class="result-box">
+      <span>Overflow</span>
+      <strong id="overflow">--</strong>
+      <span>Litres</span>
+    </div>
+
+    <div class="result-box">
+      <span>Tank Utilization</span>
+      <strong id="utilization">--</strong>
+      <span>Percentage</span>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>🚰 Live Water Tank</h2>
+
+  <div class="dashboard">
+    <div class="tank-area">
+      <div class="tank">
+        <div class="water" id="waterLevel"></div>
+      </div>
+
+      <div class="tank-percent" id="tankPercent">0%</div>
+      <p class="tank-label">Tank Capacity Utilized</p>
+    </div>
+
+    <div>
+      <h3 style="color:#64845d;">Collection Overview</h3>
+
+      <div class="chart-row">
+        <div class="chart-heading">
+          <span>Potential</span>
+          <strong id="potentialChartText">0 L</strong>
+        </div>
+        <div class="chart-track">
+          <div class="chart-fill potential-fill" id="potentialBar"></div>
+        </div>
+      </div>
+
+      <div class="chart-row">
+        <div class="chart-heading">
+          <span>Stored</span>
+          <strong id="storedChartText">0 L</strong>
+        </div>
+        <div class="chart-track">
+          <div class="chart-fill stored-fill" id="storedBar"></div>
+        </div>
+      </div>
+
+      <div class="chart-row">
+        <div class="chart-heading">
+          <span>Overflow</span>
+          <strong id="overflowChartText">0 L</strong>
+        </div>
+        <div class="chart-track">
+          <div class="chart-fill overflow-fill" id="overflowBar"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="impact">
+  <h2>🌍 Water-Saving Impact</h2>
+
+  <div class="impact-grid">
+    <div class="impact-box">
+      <strong id="impactLitres">0 L</strong>
+      <span>Water stored in this calculation</span>
+    </div>
+
+    <div class="impact-box">
+      <strong id="bucketCount">0</strong>
+      <span>Equivalent 20-litre buckets</span>
+    </div>
+  </div>
+
+  <p class="note" style="margin-top:15px;">
+    Bucket equivalents are illustrative. They represent stored water, not a measured reduction in household consumption.
+  </p>
+</section>
+
+<section class="card">
+  <h2>🌱 AquaSave Insights</h2>
+
+  <div class="insight" id="insight">
+    <h3>Ready to explore?</h3>
+    <p>Enter your building details to discover your rainwater harvesting potential.</p>
+  </div>
+</section>
+
+<section class="card" id="history">
+  <h2>📚 Rainfall Calculation History</h2>
+
+  <p class="note" style="margin-bottom:15px;">
+    Your latest 10 calculations are saved on this browser.
+  </p>
+
+  <div id="historyList">
+    <div class="empty-history">
+      No calculations yet. Try the calculator!
+    </div>
+  </div>
+
+  <button class="clear-btn" id="clearHistory">
+    Clear History
+  </button>
+</section>
+
+<section class="card" id="about">
+  <h2>🌿 About AquaSave</h2>
+
+  <p style="color:#788d72;margin-bottom:18px;">
+    AquaSave is a rainwater harvesting estimation and awareness platform designed to demonstrate how buildings can make better use of available rainfall.
+  </p>
+
+  <div class="about-grid">
+
+    <div class="about-box">
+      <h3>💧 Our Mission</h3>
+      <p>Encourage responsible water management through simple calculations and awareness.</p>
+    </div>
+
+    <div class="about-box">
+      <h3>🏡 Our Approach</h3>
+      <p>Estimate rooftop rainwater collection using building area, rainfall and runoff.</p>
+    </div>
+
+    <div class="about-box">
+      <h3>📊 Our Technology</h3>
+      <p>Interactive calculations, visualizations and locally stored calculation history.</p>
+    </div>
+
+    <div class="about-box">
+      <h3>🌍 Our Vision</h3>
+      <p>Support sustainable communities and encourage rainwater harvesting.</p>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <h3>💧 AquaSave</h3>
+  <p>Save Water Today. Secure Tomorrow.</p>
+  <p>Engineering Capstone Project</p>
+  <p style="margin-top:10px;">Every Drop Counts 🌱</p>
+</footer>
+
+<script>
+
+const form = document.getElementById("calculatorForm");
+
+const fields = {
+  roof: document.getElementById("roofArea"),
+  rain: document.getElementById("rainfall"),
+  runoff: document.getElementById("runoff"),
+  tank: document.getElementById("tankCapacity")
+};
+
+const formatter = new Intl.NumberFormat("en-IN", {
+  maximumFractionDigits: 2
+});
+
+function format(value) {
+  return formatter.format(value);
+}
+
+// Load saved history
+let history = [];
+
+try {
+  const saved = localStorage.getItem("aquaSaveHistory");
+  history = saved ? JSON.parse(saved) : [];
+
+  if (!Array.isArray(history)) {
+    history = [];
+  }
+} catch (error) {
+  history = [];
+}
+
+function saveHistory() {
+  try {
+    localStorage.setItem("aquaSaveHistory", JSON.stringify(history));
+  } catch (error) {
+    alert("Unable to save history. Browser storage may be unavailable.");
+  }
+}
+
+// Display history
+function displayHistory() {
+
+  const list = document.getElementById("historyList");
+  list.replaceChildren();
+
+  if (history.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty-history";
+    empty.textContent = "No calculations yet. Try the calculator!";
+    list.appendChild(empty);
+    return;
+  }
+
+  history.forEach(function(item) {
+
+    const card = document.createElement("div");
+    card.className = "history-item";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "💧 " + format(item.stored) + " L Stored";
+
+    const date = document.createElement("p");
+    date.textContent = item.date;
+
+    const details = document.createElement("p");
+    details.textContent =
+      "Roof: " + format(item.area) + " m² | " +
+      "Rainfall: " + format(item.rainfall) + " mm";
+
+    const extra = document.createElement("p");
+    extra.textContent =
+      "Potential: " + format(item.potential) + " L | " +
+      "Overflow: " + format(item.overflow) + " L";
+
+    card.append(heading, date, details, extra);
+    list.appendChild(card);
+
+  });
+}
+
+// Calculator
+form.addEventListener("submit", function(event) {
+
+  event.preventDefault();
+
+  const area = Number(fields.roof.value);
+  const rainfall = Number(fields.rain.value);
+  const coefficient = Number(fields.runoff.value);
+  const capacity = Number(fields.tank.value);
+
+  if (
+    !fields.roof.value ||
+    !fields.rain.value ||
+    !fields.runoff.value ||
+    !fields.tank.value ||
+    !Number.isFinite(area) ||
+    !Number.isFinite(rainfall) ||
+    !Number.isFinite(coefficient) ||
+    !Number.isFinite(capacity) ||
+    area <= 0 ||
+    rainfall < 0 ||
+    coefficient < 0 ||
+    coefficient > 1 ||
+    capacity <= 0
+  ) {
+    alert("Please enter valid building details.");
+    return;
+  }
+
+  // Rainwater harvesting formula
+  const potential = area * rainfall * coefficient;
+
+  const stored = Math.min(potential, capacity);
+
+  const overflow = Math.max(0, potential - capacity);
+
+  const utilization = (stored / capacity) * 100;
+
+  // Display results
+  document.getElementById("potential").textContent = format(potential);
+  document.getElementById("stored").textContent = format(stored);
+  document.getElementById("overflow").textContent = format(overflow);
+  document.getElementById("utilization").textContent =
+    format(utilization) + "%";
+
+  // Animate tank
+  document.getElementById("waterLevel").style.height =
+    utilization + "%";
+
+  document.getElementById("tankPercent").textContent =
+    format(utilization) + "%";
+
+  // Update charts
+  const maxValue = potential || 1;
+
+  document.getElementById("potentialBar").style.width = "100%";
+
+  document.getElementById("storedBar").style.width =
+    (stored / maxValue * 100) + "%";
+
+  document.getElementById("overflowBar").style.width =
+    (overflow / maxValue * 100) + "%";
+
+  document.getElementById("potentialChartText").textContent =
+    format(potential) + " L";
+
+  document.getElementById("storedChartText").textContent =
+    format(stored) + " L";
+
+  document.getElementById("overflowChartText").textContent =
+    format(overflow) + " L";
+
+  // Water-saving impact
+  document.getElementById("impactLitres").textContent =
+    format(stored) + " L";
+
+  document.getElementById("bucketCount").textContent =
+    format(stored / 20);
+
+  // Smart insights
+  let heading = "";
+  let message = "";
+
+  if (potential === 0) {
+    heading = "No rainfall collection";
+    message = "No water can be collected from this rainfall event.";
+  }
+  else if (overflow > 0) {
+    heading = "Storage capacity exceeded!";
+    message =
+      "Your roof could collect " + format(potential) +
+      " litres. Your tank stores " + format(stored) +
+      " litres, while " + format(overflow) +
+      " litres exceed its capacity. Consider additional storage.";
+  }
+  else if (utilization >= 80) {
+    heading = "Excellent water collection!";
+    message =
+      "Your tank uses " + format(utilization) +
+      "% of its capacity for this rainfall event.";
+  }
+  else {
+    heading = "Storage capacity available!";
+    message =
+      "Your tank can store all the collected water, with " +
+      format(capacity - stored) +
+      " litres of unused capacity remaining.";
+  }
+
+  const insight = document.getElementById("insight");
+  insight.replaceChildren();
+
+  const title = document.createElement("h3");
+  title.textContent = heading;
+
+  const paragraph = document.createElement("p");
+  paragraph.textContent = message;
+
+  insight.append(title, paragraph);
+
+  // Save calculation
+  const entry = {
+    area: area,
+    rainfall: rainfall,
+    potential: potential,
+    stored: stored,
+    overflow: overflow,
+    date: new Date().toLocaleString()
+  };
+
+  history.unshift(entry);
+
+  // Keep latest 10 records
+  history = history.slice(0, 10);
+
+  saveHistory();
+  displayHistory();
+
+});
+
+// Reset calculator
+form.addEventListener("reset", function() {
+
+  setTimeout(function() {
+
+    ["potential", "stored", "overflow", "utilization"].forEach(function(id) {
+      document.getElementById(id).textContent = "--";
+    });
+
+    document.getElementById("waterLevel").style.height = "0%";
+    document.getElementById("tankPercent").textContent = "0%";
+
+    ["potentialBar", "storedBar", "overflowBar"].forEach(function(id) {
+      document.getElementById(id).style.width = "0%";
+    });
+
+    ["potentialChartText", "storedChartText", "overflowChartText"].forEach(function(id) {
+      document.getElementById(id).textContent = "0 L";
+    });
+
+    document.getElementById("impactLitres").textContent = "0 L";
+    document.getElementById("bucketCount").textContent = "0";
+
+    const insight = document.getElementById("insight");
+    insight.replaceChildren();
+
+    const title = document.createElement("h3");
+    title.textContent = "Ready to explore?";
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent =
+      "Enter your building details to discover your rainwater harvesting potential.";
+
+    insight.append(title, paragraph);
+
+  }, 0);
+
+});
+
+// Clear history
+document.getElementById("clearHistory").addEventListener("click", function() {
+
+  if (history.length === 0) {
+    return;
+  }
+
+  if (confirm("Are you sure you want to clear all calculation history?")) {
+    history = [];
+    saveHistory();
+    displayHistory();
+  }
+
+});
+
+// Show saved history on page load
+displayHistory();
+
+</script>
+
+</body>
+</html>
